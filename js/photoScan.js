@@ -1,6 +1,6 @@
-// 냉장고 사진을 n8n으로 보내 재료를 찾고, 사용자가 확인한 항목만 저장한다.
-// n8n Webhook의 Production URL을 넣으면 켜진다. OpenAI 키는 n8n에만 둔다.
-const PHOTO_SCAN_URL = "https://n8n-76zv.srv1948977.hstgr.cloud/webhook/fridge-scan";
+// 냉장고 사진을 Supabase Edge Function(fridge-scan)으로 보내 재료를 찾고, 사용자가 확인한 항목만 저장한다.
+// OpenAI 키는 Edge Function의 Secret에만 둔다. (코드: supabase/functions/fridge-scan/index.ts)
+const PHOTO_SCAN_URL = `${SUPABASE_CONFIG.projectUrl}/functions/v1/fridge-scan`;
 const SCAN_MAX_PHOTOS = 3;
 const SCAN_MAX_SIDE = 1280;
 const SCAN_JPEG_QUALITY = 0.8;
@@ -32,7 +32,7 @@ async function requestScan(images,mode){
   if(!token) throw new Error("no session");
   const response = await fetch(PHOTO_SCAN_URL,{
     method:"POST",
-    headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+    headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`,apikey:SUPABASE_CONFIG.publishableKey},
     body:JSON.stringify({images,mode})
   });
   if(!response.ok) throw new Error(`scan failed: ${response.status}`);

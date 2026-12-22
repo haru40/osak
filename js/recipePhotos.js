@@ -6,5 +6,6 @@ const RECIPE_PHOTOS = {
   tofukimchi:{src:"images/recipes/tofukimchi.jpg",credit:"Chloe Lim",license:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Dubu-kimchi.jpg"},
   fried:{src:"images/recipes/fried.jpg",credit:"fakelvis",license:"CC BY-SA 2.0",page:"https://www.flickr.com/photos/40933543@N00/3177377867"},
   tofu:{src:"images/recipes/tofu.jpg",credit:"Philip N. Cohen",license:"CC BY-SA 2.0",page:"https://www.flickr.com/photos/55386431@N05/51983939475"},
-  kimchistew:{src:"images/recipes/kimchistew.jpg",credit:"Taekwonweirdo",license:"CC BY-SA 2.0",page:"https://www.flickr.com/photos/92283658@N00/2508066891"}
+  kimchistew:{src:"images/recipes/kimchistew.jpg",credit:"Taekwonweirdo",license:"CC BY-SA 2.0",page:"https://www.flickr.com/photos/92283658@N00/2508066891"},
+  onionrice:{src:"images/recipes/onionrice.jpg",credit:"is_kyoto_jp",license:"CC BY 2.0",page:"https://www.flickr.com/photos/47173486@N00/30304716762"}
 };

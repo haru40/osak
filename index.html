@@ -66,7 +66,7 @@
 <div id="appShell" hidden>
 <div class="page">
   <div class="wrap">
-    <div class="caption">핸드폰 목업 안에서 실제로 눌러볼 수 있는 버전 · 요리 완료 시 재료 자동 차감 / 만든 메뉴 숨김 반영</div>
+    <div class="caption">핸드폰 목업 안에서 실제로 눌러볼 수 있는 버전 · 요리 완료 시 재료 자동 차감</div>
 
     <div class="shell">
       <div class="notch"></div>
@@ -131,32 +131,49 @@
                     <rect x="90" y="1640" width="1052" height="28" rx="4" fill="url(#fridgeEdge)"/>
                     <g><ellipse cx="118" cy="540" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="118" cy="548" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="1114" cy="540" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="1114" cy="548" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="118" cy="640" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="118" cy="648" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="1114" cy="640" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="1114" cy="648" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="118" cy="820" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="118" cy="828" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="1114" cy="820" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="1114" cy="828" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="118" cy="930" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="118" cy="938" rx="19" ry="7" fill="#a9c9df" opacity=".55"/><ellipse cx="1114" cy="930" rx="23" ry="13" fill="#f4fafd"/><ellipse cx="1114" cy="938" rx="19" ry="7" fill="#a9c9df" opacity=".55"/></g>
                   </svg>
-                  <img class="fridgeItem far" src="images/fridge/grape.png" alt="" style="left:37%;bottom:71.0%;height:9.5%;--tilt:-3deg;z-index:1">
-                  <img class="fridgeItem edge" src="images/fridge/tofu.png" alt="" style="left:64%;bottom:71.0%;height:8.5%;--tilt:0deg;z-index:2">
-                  <img class="fridgeItem edge" src="images/fridge/orange.png" alt="" style="left:64%;bottom:78.7%;height:5.5%;--tilt:8deg;z-index:3">
-                  <img class="fridgeItem sit" src="images/fridge/peach.png" alt="" style="left:28%;bottom:42.4%;height:24%;--tilt:0deg;z-index:3">
-                  <img class="fridgeItem far" src="images/fridge/apple.png" alt="" style="left:55%;bottom:46.7%;height:9.5%;--tilt:-3deg;z-index:1">
-                  <img class="fridgeItem edge" src="images/fridge/mushroom.png" alt="" style="left:73%;bottom:46.7%;height:19%;--tilt:3deg;z-index:2">
-                  <img class="fridgeItem edge" src="images/fridge/cucumber.png" alt="" style="left:26%;bottom:30.4%;height:15%;--tilt:9deg;z-index:2">
-                  <span class="fridgeShadow" style="left:52%;bottom:30.3%;width:11.9%;z-index:2"></span>
-                  <img class="fridgeItem lie" src="images/fridge/egg-sleep.png" alt="" style="left:52%;bottom:33.8%;height:8.5%;--tilt:86deg;z-index:2">
-                  <img class="fridgeItem sit" src="images/fridge/egg-side.png" alt="" style="left:76%;bottom:25.0%;height:17%;--tilt:0deg;z-index:3">
-                  <span class="fridgeShadow" style="left:27%;bottom:7%;width:12.7%;z-index:3"></span>
-                  <img class="fridgeItem stand" src="images/fridge/napa-cabbage.png" alt="" style="left:27%;bottom:7%;height:19.5%;--tilt:-3deg;z-index:3">
-                  <span class="fridgeShadow" style="left:67%;bottom:7.4%;width:28.1%;z-index:3"></span>
-                  <img class="fridgeItem lie" src="images/fridge/carrot.png" alt="" style="left:67%;bottom:12.5%;height:20%;--tilt:-80deg;z-index:3">
+                  <img class="fridgeItem far" data-food="grape" src="images/fridge/grape.png" alt="" style="left:37%;bottom:71.0%;height:9.5%;--tilt:-3deg;z-index:1">
+                  <img class="fridgeItem edge" data-food="tofu" src="images/fridge/tofu.png" alt="" style="left:64%;bottom:71.0%;height:8.5%;--tilt:0deg;z-index:2">
+                  <img class="fridgeItem edge" data-food="orange" src="images/fridge/orange.png" alt="" style="left:64%;bottom:78.7%;height:5.5%;--tilt:8deg;z-index:3">
+                  <img class="fridgeItem sit" data-food="peach" src="images/fridge/peach.png" alt="" style="left:28%;bottom:42.4%;height:24%;--tilt:0deg;z-index:3">
+                  <img class="fridgeItem far" data-food="apple" src="images/fridge/apple.png" alt="" style="left:55%;bottom:46.7%;height:9.5%;--tilt:-3deg;z-index:1">
+                  <img class="fridgeItem edge" data-food="mushroom" src="images/fridge/mushroom.png" alt="" style="left:73%;bottom:46.7%;height:19%;--tilt:3deg;z-index:2">
+                  <img class="fridgeItem edge" data-food="cucumber" src="images/fridge/cucumber.png" alt="" style="left:26%;bottom:30.4%;height:15%;--tilt:9deg;z-index:2">
+                  <span class="fridgeShadow" data-food="egg" style="left:52%;bottom:30.3%;width:11.9%;z-index:2"></span>
+                  <img class="fridgeItem lie" data-food="egg" src="images/fridge/egg-sleep.png" alt="" style="left:52%;bottom:33.8%;height:8.5%;--tilt:86deg;z-index:2">
+                  <img class="fridgeItem sit" data-food="egg" src="images/fridge/egg-side.png" alt="" style="left:76%;bottom:25.0%;height:17%;--tilt:0deg;z-index:3">
+                  <span class="fridgeShadow" data-food="cabbage" style="left:27%;bottom:7%;width:12.7%;z-index:3"></span>
+                  <img class="fridgeItem stand" data-food="cabbage" src="images/fridge/napa-cabbage.png" alt="" style="left:27%;bottom:7%;height:19.5%;--tilt:-3deg;z-index:3">
+                  <span class="fridgeShadow" data-food="carrot" style="left:67%;bottom:7.4%;width:28.1%;z-index:3"></span>
+                  <img class="fridgeItem lie" data-food="carrot" src="images/fridge/carrot.png" alt="" style="left:67%;bottom:12.5%;height:20%;--tilt:-80deg;z-index:3">
+                <div id="sceneBubble" class="fridgeBubble" hidden></div>
+                <span id="sceneMore" class="fridgeMore" hidden></span>
               </div>
               <div class="fridgeDrawer">
                 <span class="fridgeDrawerHandle" aria-hidden="true"></span>
-                <h2>남은 재료로 오늘 한 끼</h2>
-                <p>재료를 등록하면 오늘 만들 수 있는 메뉴를 찾아드릴게요.</p>
-                <button class="btn primary" type="button" onclick="go('fridgeView')">재료 등록하러 가기</button>
+                <h2 id="sceneTitle">남은 재료로 오늘 한 끼</h2>
+                <p id="sceneText">재료를 등록하면 오늘 만들 수 있는 메뉴를 찾아드릴게요.</p>
+                <div id="sceneActions" class="sceneActions">
+                  <button id="sceneMenuBtn" class="btn primary" type="button" onclick="openSceneRecipes()" hidden>메뉴 보기</button>
+                  <button id="sceneAddBtn" class="btn primary" type="button" onclick="go('fridgeView')">재료 등록하러 가기</button>
+                </div>
               </div>
               <div class="fridgeClosedDoor">
                 <span class="fridgeDoorSeam" aria-hidden="true"></span>
                 <span class="fridgeDoorHandle upper" aria-hidden="true"></span>
                 <span class="fridgeDoorHandle lower" aria-hidden="true"></span>
                 <p class="fridgeNote">오늘도<br>냉장고 싹.</p>
+                <p class="fridgeNote noteMint">남은 재료부터<br>먼저 먹기</p>
+                <p class="fridgeNote notePink">일주일에 배달<br>한 번만 시키기</p>
+                <div class="fridgeNote noteList">
+                  <b>이번 달 목표</b>
+                  <ul>
+                    <li>식비 10만 원 아끼기</li>
+                    <li>5kg 감량하기</li>
+                    <li>집밥 일주일에 5번</li>
+                    <li>야식 끊기</li>
+                    <li>버리는 재료 없애기</li>
+                  </ul>
+                </div>
                 <button class="btn primary" type="button" onclick="openFridge()">냉장고 열기</button>
               </div>
             </div>
@@ -187,17 +204,17 @@
 
             <div class="card" style="background:linear-gradient(135deg,#f0f8f3,#fff)">
               <div class="title">
-                <div><h3>♻️ 요리가 끊기지 않아요</h3><small>새 메뉴 → 최소 추가구매 → 다시 만들기 순서로 추천</small></div>
+                <div><h3>♻️ 요리가 끊기지 않아요</h3><small>바로 만들 수 있는 메뉴 → 최소 추가구매 순서로 추천</small></div>
               </div>
               <div style="font-size:13px;line-height:1.7;color:var(--muted)">
                 냉장고에 재료가 남아 있으면 가능한 메뉴를 계속 다시 계산합니다.
-                새 메뉴가 없더라도 완료했던 메뉴를 다시 추천하거나, 가장 적게 사면 되는 메뉴를 보여줘요.
+                전에 만든 메뉴도 재료가 있으면 다시 추천하고, 없으면 가장 적게 사면 되는 메뉴를 보여줘요.
               </div>
             </div>
 
             <div class="card">
               <div class="title">
-                <div><h3>✅ 최근 완료한 요리</h3><small>완료한 메뉴는 새 메뉴 추천에서 빠지지만, 재료가 남으면 ‘다시 만들어도 돼요’에 나타납니다.</small></div>
+                <div><h3>✅ 최근 완료한 요리</h3><small>완료한 메뉴도 재료가 남아 있으면 추천 레시피에 다시 나타나요.</small></div>
              </div>
               <div id="historyList" class="history"></div>
               <div class="historyResetActions">
@@ -303,26 +320,29 @@
             <div class="serv recipeTabs">
               <button type="button" data-category="general" class="on" onclick="setRecipeCategory('general')">🍳 일반</button>
               <button type="button" data-category="diet" onclick="setRecipeCategory('diet')">🥗 다이어트</button>
+              <button type="button" data-category="all" onclick="setRecipeCategory('all')">📖 전체</button>
             </div>
-            <div class="card">
+            <div id="recipeBrowse" class="card" hidden>
+              <div class="title">
+                <div><h3>📖 전체 레시피</h3><small id="recipeBrowseCount"></small></div>
+              </div>
+              <input id="recipeSearchInput" class="recipeSearch" type="search" placeholder="요리 이름이나 재료로 검색" aria-label="레시피 검색" oninput="searchRecipes(this.value)">
+              <div id="recipeKinds" class="recipeKinds"></div>
+              <div id="recipeBrowseList" class="browseList"></div>
+              <button id="recipeBrowseMore" class="btn soft browseMore" type="button" onclick="showMoreRecipes()" hidden>더 보기</button>
+            </div>
+            <div class="card recipeMatches">
               <div class="title">
                 <div><h3>🍳 추천 레시피</h3><small>현재 냉장고 재료만으로 바로 만들 수 있어요.</small></div>
              </div>
               <div id="recipeList" class="recipes"></div>
             </div>
 
-            <div class="card">
+            <div class="card recipeMatches">
               <div class="title">
                 <div><h3>🛒 조금만 더 사면 가능</h3><small>부족한 재료가 적은 메뉴부터 보여줘요.</small></div>
               </div>
               <div id="nearRecipeList" class="recipes"></div>
-            </div>
-
-            <div class="card repeatCard">
-              <div class="title">
-                <div><h3>🔁 다시 만들어도 돼요</h3><small>예전에 만든 메뉴도 다시 선택할 수 있어요.</small></div>
-              </div>
-              <div id="repeatRecipeList" class="recipes"></div>
             </div>
           </section>
 

@@ -32,6 +32,25 @@ let cookedHistory = initialState.cookedHistory;
 let lastDeductions = initialState.lastDeductions;
 let currentRecipeId = null;
 let recipeCategory = "general";
+const RECIPE_BROWSE_PAGE = 30;
+const URGENT_DAYS = 3;
+const BUBBLE_MIN_LEFT = 24;
+const BUBBLE_MAX_LEFT = 76;
+const BUBBLE_LIE_GAP = 8;
+// 첫 화면 캐릭터와 재료 이름을 잇는다. 양배추는 배추 캐릭터로 보지 않는다.
+const FRIDGE_FOODS = {
+  apple:/사과/, orange:/오렌지|귤|한라봉/, peach:/복숭아/, grape:/포도|머스캣/, carrot:/당근/,
+  cabbage:/(^|알|절임)배추/, cucumber:/오이/, mushroom:/버섯/, egg:/계란|달걀/, tofu:/두부/
+};
+const DRAG_MIN_PX = 5;
+let recipeSearch = "";
+let recipeBrowseLimit = RECIPE_BROWSE_PAGE;
+let recipeKindFilter = "";
+const RECIPE_KINDS = [["","전체"],["밥","🍚 밥"],["국&찌개","🍲 국·찌개"],["반찬","🥗 반찬"],["일품","🍛 일품"],["후식","🍮 후식"],["기타","🍽 기타"]];
+const BASE_RECIPE_KINDS = {
+  curry:"일품", jjageuli:"국&찌개", fried:"밥", doenjang:"국&찌개", jeyuk:"일품", gamjajeon:"반찬", tofu:"반찬",
+  kimchistew:"국&찌개", onionrice:"밥", eggsoup:"국&찌개", eggsteam:"반찬", kimchirice:"밥", tofukimchi:"반찬", gamjajorim:"반찬"
+};
 let pantryItems = [];
 let pantryUserId = null;
 const pantryBusyNames = new Set();
@@ -549,6 +568,9 @@ function rankedRecipes(category=recipeCategory){
     return b.score-a.score;
   });
 }
+function readyRecipes(category=recipeCategory){
+  return rankedRecipes(category).filter(x=>x.miss.length===0);
+}
 function readyNewRecipes(category=recipeCategory){
   return rankedRecipes(category).filter(x=>!x.cooked && x.miss.length===0);
 }
@@ -744,14 +766,110 @@ function setRecipeCategory(category){
   recipeCategory = category;
   renderRecipes();
 }
+function compactText(text){
+  return text.replace(/\s/g,"").toLowerCase();
+}
+// 분류가 없는 인스타 레시피는 이름의 끝말로 나눈다.
+function guessRecipeKind(name){
+  if(/(밥|죽)$/.test(name)) return "밥";
+  if(/(국|찌개|탕|전골)$/.test(name)) return "국&찌개";
+  if(/(조림|무침|볶음|나물|김치|전)$/.test(name)) return "반찬";
+  return "일품";
+}
+function recipeKind(r){
+  return r.category || BASE_RECIPE_KINDS[r.id] || guessRecipeKind(r.name);
+}
+function searchedRecipes(){
+  const query = compactText(recipeSearch);
+  return RECIPES
+    .filter(r=>compactText(r.name+Object.keys(r.ingredients).join(" ")).includes(query))
+    .sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+}
+function renderRecipeKinds(searched){
+  const box = document.getElementById("recipeKinds");
+  const scrollLeft = box.scrollLeft;
+  box.innerHTML = RECIPE_KINDS.map(([kind,label])=>{
+    const count = kind ? searched.filter(r=>recipeKind(r)===kind).length : searched.length;
+    return `<button type="button" class="${kind===recipeKindFilter ? "on" : ""}" onclick="setRecipeKind('${kind}')">${label} ${count}</button>`;
+  }).join("");
+  box.scrollLeft = scrollLeft;
+}
+// 터치는 브라우저가 밀어주므로, 마우스로도 끌어서 옮길 수 있게 한다.
+function enableDragScroll(box){
+  let startX = 0, startLeft = 0, dragging = false, moved = false;
+  box.addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="mouse") return;
+    dragging = true;
+    moved = false;
+    startX = event.clientX;
+    startLeft = box.scrollLeft;
+  });
+  window.addEventListener("pointermove",event=>{
+    if(!dragging) return;
+    const distance = event.clientX-startX;
+    if(Math.abs(distance)>DRAG_MIN_PX) moved = true;
+    if(moved) box.scrollLeft = startLeft-distance;
+  });
+  window.addEventListener("pointerup",()=>{ dragging = false; });
+  // 끌고 난 뒤 손을 뗄 때 버튼이 눌리지 않게 한다.
+  box.addEventListener("click",event=>{
+    if(moved) event.stopPropagation();
+    moved = false;
+  },true);
+  box.addEventListener("wheel",event=>{
+    if(box.scrollWidth<=box.clientWidth) return;
+    event.preventDefault();
+    box.scrollLeft += event.deltaY || event.deltaX;
+  },{passive:false});
+}
+function setRecipeKind(kind){
+  recipeKindFilter = kind;
+  recipeBrowseLimit = RECIPE_BROWSE_PAGE;
+  renderRecipeBrowse();
+}
+function browseRow(r){
+  const lacking = missing(r).length;
+  const details = [
+    recipeKcal(r)!=null ? `🔥 ${recipeKcal(r)}kcal` : "",
+    isDietRecipe(r) ? "🥗 다이어트" : "",
+    lacking ? `재료 ${lacking}개 부족` : "재료 다 있음"
+  ].filter(Boolean).join(" · ");
+  const image = recipeImageSrc(r);
+  return `<button class="browseRow" type="button" onclick="openRecipe('${r.id}')">
+    ${image ? `<img src="${image}" loading="lazy" alt="">` : `<span class="browseEmoji" aria-hidden="true">${r.emoji}</span>`}
+    <span><b>${r.name}</b><small>${details}</small></span>
+  </button>`;
+}
+function renderRecipeBrowse(){
+  const searched = searchedRecipes();
+  const found = recipeKindFilter ? searched.filter(r=>recipeKind(r)===recipeKindFilter) : searched;
+  renderRecipeKinds(searched);
+  document.getElementById("recipeBrowseCount").textContent = `${found.length.toLocaleString()}개`;
+  document.getElementById("recipeBrowseList").innerHTML = found.length
+    ? found.slice(0,recipeBrowseLimit).map(browseRow).join("")
+    : '<div class="empty">찾는 레시피가 없어요. 다른 이름이나 재료로 검색해보세요.</div>';
+  document.getElementById("recipeBrowseMore").hidden = found.length<=recipeBrowseLimit;
+}
+function searchRecipes(value){
+  recipeSearch = value;
+  recipeBrowseLimit = RECIPE_BROWSE_PAGE;
+  renderRecipeBrowse();
+}
+function showMoreRecipes(){
+  recipeBrowseLimit += RECIPE_BROWSE_PAGE;
+  renderRecipeBrowse();
+}
 function renderRecipes(){
-  const readyNew = readyNewRecipes();
+  const ready = readyRecipes();
   const nearNew = nearNewRecipes();
-  const repeats = readyRepeatRecipes();
 
   document.querySelectorAll(".recipeTabs button").forEach(button=>{
     button.classList.toggle("on",button.dataset.category===recipeCategory);
   });
+  const showAll = recipeCategory==="all";
+  document.getElementById("recipeBrowse").hidden = !showAll;
+  document.querySelectorAll(".recipeMatches").forEach(card=>{ card.hidden = showAll; });
+  if(showAll) renderRecipeBrowse();
 
   // HOME: 새 메뉴 우선 → 다시 만들기 → 최소 추가구매 → 전체 최적 후보 (일반 레시피 기준)
   let homePick = readyNewRecipes("general")[0] || readyRepeatRecipes("general")[0]
@@ -764,10 +882,10 @@ function renderRecipes(){
       )
     : '<div class="empty">냉장고에 재료를 추가하면 메뉴를 계속 추천해드려요.</div>';
 
-  // 새 메뉴: 현재 재료로 바로 가능한 메뉴
-  document.getElementById("recipeList").innerHTML = readyNew.length
-    ? readyNew.slice(0,10).map(x=>recipeCard(x.recipe,x.score,"new")).join("")
-    : '<div class="empty recipeEmpty">아직 바로 만들 수 있는 새 메뉴가 없어요. 아래 ‘조금만 더 사면 가능’ 또는 ‘다시 만들어도 돼요’를 확인해보세요.</div>';
+  // 현재 재료로 바로 가능한 메뉴. 전에 만든 메뉴도 재료가 있으면 다시 추천한다.
+  document.getElementById("recipeList").innerHTML = ready.length
+    ? ready.slice(0,10).map(x=>recipeCard(x.recipe,x.score,x.cooked ? "repeat" : "new")).join("")
+    : '<div class="empty recipeEmpty">아직 바로 만들 수 있는 메뉴가 없어요. 아래 ‘조금만 더 사면 가능’을 확인해보세요.</div>';
 
   // 최소 추가구매
   const nearBox = document.getElementById("nearRecipeList");
@@ -775,14 +893,6 @@ function renderRecipes(){
     nearBox.innerHTML = nearNew.length
       ? nearNew.map(x=>recipeCard(x.recipe,x.score,"near")).join("")
       : '<div class="empty">추가 구매가 필요한 새 메뉴가 없어요.</div>';
-  }
-
-  // 이전에 만든 메뉴도 재료만 있으면 다시 허용
-  const repeatBox = document.getElementById("repeatRecipeList");
-  if(repeatBox){
-    repeatBox.innerHTML = repeats.length
-      ? repeats.map(x=>recipeCard(x.recipe,x.score,"repeat")).join("")
-      : '<div class="empty repeatEmpty">지금 다시 만들 수 있는 완료 메뉴는 없어요.</div>';
   }
 }
 function makePlan(){
@@ -1221,6 +1331,73 @@ function retryInventoryLoad(){
   if(!inventoryUser || inventoryOperationBusy) return;
   loadInventoryForUser(inventoryUser,{force:true});
 }
+function fridgeFoodOf(name){
+  return Object.keys(FRIDGE_FOODS).find(food=>FRIDGE_FOODS[food].test(name)) || "";
+}
+function sceneBubbleText(remaining){
+  if(remaining<0) return "나 기한 지났어!";
+  if(remaining===0) return "나 오늘까지야!";
+  return remaining===1 ? "나 내일까지야!" : `나 ${remaining}일 남았어!`;
+}
+function sceneDayText(remaining){
+  if(remaining<0) return "기한 지남";
+  if(remaining===0) return "오늘까지";
+  return remaining===1 ? "내일까지" : `${remaining}일 남음`;
+}
+function placeSceneBubble(item){
+  const bubble = document.getElementById("sceneBubble");
+  const target = [...document.querySelectorAll(`.fridgeItem[data-food="${fridgeFoodOf(item.name)}"]`)].at(-1);
+  bubble.hidden = !target;
+  if(!target) return;
+  const {left,bottom,height} = target.style;
+  const clampedLeft = Math.min(BUBBLE_MAX_LEFT,Math.max(BUBBLE_MIN_LEFT,parseFloat(left)));
+  const top = parseFloat(bottom)+(target.classList.contains("lie") ? BUBBLE_LIE_GAP : parseFloat(height));
+  bubble.style.left = `${clampedLeft}%`;
+  bubble.style.bottom = `${top}%`;
+  bubble.textContent = sceneBubbleText(ingredientRemainingDays(item));
+}
+function renderFridgeScene(){
+  const stocked = inventory.length>0;
+  const foods = new Set(inventory.map(item=>fridgeFoodOf(item.name)));
+  document.querySelectorAll(".fridgeStage [data-food]").forEach(element=>{
+    element.hidden = stocked && !foods.has(element.dataset.food);
+  });
+
+  const extraNames = new Set(inventory.filter(item=>!fridgeFoodOf(item.name)).map(item=>item.name));
+  const more = document.getElementById("sceneMore");
+  more.hidden = extraNames.size===0;
+  more.textContent = `+${extraNames.size}`;
+  more.setAttribute("aria-label",`그림이 없는 재료 ${extraNames.size}가지`);
+
+  const urgent = inventory
+    .map(item=>({item,remaining:ingredientRemainingDays(item)}))
+    .filter(({remaining})=>remaining!==null && remaining<=URGENT_DAYS)
+    .sort((a,b)=>a.remaining-b.remaining);
+  const bubbleItem = urgent.find(({item})=>fridgeFoodOf(item.name));
+  document.getElementById("sceneBubble").hidden = true;
+  if(bubbleItem) placeSceneBubble(bubbleItem.item);
+
+  const readyCount = RECIPES.filter(r=>missing(r).length===0).length;
+  document.getElementById("sceneTitle").textContent = !stocked
+    ? "남은 재료로 오늘 한 끼"
+    : readyCount ? `바로 만들 수 있는 메뉴 ${readyCount.toLocaleString()}개` : "조금만 더 사면 만들 수 있어요";
+  document.getElementById("sceneText").textContent = !stocked
+    ? "재료를 등록하면 오늘 만들 수 있는 메뉴를 찾아드릴게요."
+    : urgent.length
+      ? `임박한 재료 ${urgent.length}개 · ${urgent[0].item.name} ${sceneDayText(urgent[0].remaining)}`
+      : `냉장고에 재료 ${inventory.length}가지가 있어요.`;
+  document.getElementById("sceneActions").classList.toggle("single",!stocked);
+  document.getElementById("sceneMenuBtn").hidden = !stocked;
+  const addButton = document.getElementById("sceneAddBtn");
+  addButton.textContent = stocked ? "재료 등록" : "재료 등록하러 가기";
+  addButton.classList.toggle("primary",!stocked);
+  addButton.classList.toggle("soft",stocked);
+}
+function openSceneRecipes(){
+  recipeCategory = readyRecipes("general").length || !readyRecipes("diet").length ? "general" : "diet";
+  renderRecipes();
+  go("recipeView");
+}
 function render(){
   const expiryChanges = syncInventoryExpiryDates();
   if(expiryChanges.length && inventoryUser){
@@ -1232,6 +1409,7 @@ function render(){
   renderIngredients();
   renderPantry();
   renderRecipes();
+  renderFridgeScene();
   renderPlan();
   renderHistory();
   renderDeductions();
@@ -1272,3 +1450,5 @@ window.addEventListener("todayssak:auth-changed",event=>{
 toggleExpiryDateInput();
 render();
 if(window.currentAuthUser) loadUserData(window.currentAuthUser);
+
+enableDragScroll(document.getElementById("recipeKinds"));

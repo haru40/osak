@@ -196,9 +196,16 @@
   .fridgeShadow{position:absolute;height:1.8%;transform:translate(-50%,50%);border-radius:50%;background:radial-gradient(closest-side,rgba(40,56,64,.42),rgba(40,56,64,0))}
   .fridgeDrawer{position:relative;z-index:5;flex:none;margin:0 12px 14px;padding:20px 18px 16px;text-align:center;background:linear-gradient(180deg,#d8e2e8 0%,#f2f6f8 26%);border:1px solid #fff;border-top:0;border-radius:0 0 18px 18px;box-shadow:0 -3px 8px rgba(40,56,64,.18)}
   .fridgeDrawerHandle{position:absolute;left:50%;top:7px;width:64px;height:5px;margin-left:-32px;border-radius:999px;background:#b3c2c9}
-  .fridgeDrawer h2{margin:0 0 5px;font-size:23px;line-height:1.25;color:var(--text)}
+  .fridgeDrawer h2{margin:0 0 5px;font-size:21px;word-break:keep-all;line-height:1.25;color:var(--text)}
   .fridgeDrawer p{margin:0 0 12px;font-size:13px;line-height:1.5;color:#566064;word-break:keep-all}
-  .fridgeDrawer .btn{width:100%;padding:14px 12px;border-radius:999px;font-size:15px}
+  .fridgeDrawer .btn{width:100%;padding:14px 12px;border-radius:999px;font-size:15px;white-space:nowrap}
+  .sceneActions{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+  .sceneActions.single{grid-template-columns:1fr}
+  .fridgeBubble{position:absolute;z-index:6;padding:6px 10px;background:#fff;border:2px solid #182019;border-radius:12px;color:#182019;font-size:12px;font-weight:800;white-space:nowrap;transform:translateX(-50%);animation:bubbleBob 1.8s ease-in-out infinite}
+  .fridgeBubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;background:#fff;border-right:2px solid #182019;border-bottom:2px solid #182019;transform:rotate(45deg)}
+  @keyframes bubbleBob{50%{transform:translate(-50%,-3px)}}
+  @media (prefers-reduced-motion:reduce){.fridgeBubble{animation:none}}
+  .fridgeMore{position:absolute;right:14%;bottom:71.5%;z-index:6;padding:4px 10px;background:var(--brand);border-radius:999px;color:#fff;font-size:13px;font-weight:800}
   .fridgeClosedDoor{position:absolute;inset:0;z-index:8;background:linear-gradient(104deg,#dfe4e7 0%,#f6f8f9 34%,#e4e8eb 58%,#f3f5f6 78%,#d6dce0 100%);box-shadow:inset 0 0 0 4px #fff,inset -10px 0 22px rgba(40,56,64,.1);transform-origin:left center;transition:transform .85s cubic-bezier(.45,.05,.3,1),opacity .25s linear .6s,visibility 0s linear .85s}
   .fridgeScene.open .fridgeClosedDoor{transform:rotateY(-104deg);opacity:0;visibility:hidden;pointer-events:none}
   .fridgeDoorSeam{position:absolute;left:0;right:0;top:27%;height:6px;background:linear-gradient(180deg,#8f9aa1,#c8d0d4 45%,#ffffff)}
@@ -207,6 +214,16 @@
   .fridgeDoorHandle.lower{top:31%;height:27%}
   .fridgeNote{position:absolute;left:34px;top:37%;margin:0;padding:18px 16px;background:#ffe98f;box-shadow:0 5px 10px rgba(40,56,64,.2);transform:rotate(-3deg);font-size:15px;font-weight:800;line-height:1.45;color:#4a4326}
   .fridgeNote::before{content:"";position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#e4574a;box-shadow:0 2px 3px rgba(40,56,64,.35)}
+  .fridgeNote.noteMint{left:auto;right:19%;top:12%;padding:14px 13px;background:#c9efd6;transform:rotate(2deg);font-size:13px}
+  .fridgeNote.notePink{left:8%;top:60%;padding:14px 13px;background:#ffd3dc;transform:rotate(2.5deg);font-size:13px}
+  .fridgeNote.noteList{left:auto;right:13%;top:34%;width:46%;min-width:150px;padding:18px 12px 14px;background:#fffdf3;transform:rotate(1.5deg);font-size:12px;font-weight:700}
+  .noteMint::before{background:#3f8fd8}
+  .notePink::before{background:#2fa56c}
+  .noteList::before{background:#e8a33d}
+  .noteList b{display:block;margin-bottom:6px;padding-bottom:5px;border-bottom:1.5px dashed #d8cfa8;font-size:13px}
+  .noteList ul{margin:0;padding:0;list-style:none}
+  .noteList li{position:relative;padding:3px 0 3px 17px;word-break:keep-all}
+  .noteList li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border:1.5px solid #a59c75}
   .fridgeClosedDoor .btn{position:absolute;left:32px;right:32px;bottom:44px;padding:15px 12px;border-radius:999px;background:#cf4433;font-size:16px}
   @media (prefers-reduced-motion:reduce){.fridgeClosedDoor{transition:none}}
   .view{display:none}
@@ -231,6 +248,17 @@
   .serv button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-weight:800}
   .serv button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
   .recipeTabs{margin:0 0 12px}
+  .recipeSearch{width:100%;margin-bottom:10px}
+  .recipeKinds{display:flex;gap:6px;margin:0 -2px 10px;padding:0 2px 4px;overflow-x:auto;touch-action:pan-x pan-y;cursor:grab;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .recipeKinds::-webkit-scrollbar{width:0;height:0}
+  .recipeKinds button{flex:none;padding:7px 11px;background:#fff;border:1px solid var(--line);border-radius:999px;color:#576058;font-size:12px;font-weight:800;white-space:nowrap}
+  .recipeKinds button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .browseList{display:grid;gap:8px}
+  .browseRow{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:8px;background:#fbfcf9;border:1px solid var(--line);border-radius:14px;color:var(--text);text-align:left}
+  .browseRow img,.browseEmoji{display:grid;place-items:center;width:56px;height:56px;border-radius:10px;background:var(--soft);font-size:26px;object-fit:cover}
+  .browseRow b{display:block;overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+  .browseRow small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+  .browseMore{width:100%;margin-top:10px}
   .pantryTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
   .pantryTab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 2px 8px;color:#576058}
   .pantryTab.on{border-color:var(--brand);background:var(--soft);color:var(--brand)}
@@ -243,7 +271,7 @@
   .pantryAdd .btn{flex:none}
   .pantryOption{border:1px solid var(--line);background:#fff;color:#576058;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800}
   .pantryOption.on{background:var(--brand);border-color:var(--brand);color:#fff}
-  .recipeTabs button{flex:1}
+  .recipeTabs button{flex:1;min-width:0;padding:8px 4px;font-size:13px;white-space:nowrap}
   .box{background:#f8faf7;border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px}
   .box h4{margin:0 0 10px}
   .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed #d9ded7}
@@ -254,9 +282,9 @@
   .miss{background:var(--warn);padding:9px 10px;border-radius:10px;font-size:11px;color:#8e6317;line-height:1.5}
   .modalFooter{display:flex;flex-direction:column;gap:9px;margin-top:12px}
   .webref{font-size:11px;line-height:1.55;color:var(--muted);background:#f8faf7;border-radius:12px;padding:10px 12px}
-  .recipeImage{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:14px;border:1px solid var(--line);margin-bottom:12px;background:#f1f3ef}
+  .recipeImage{width:100%;height:auto;max-height:420px;object-fit:contain;display:block;border-radius:14px;border:1px solid var(--line);margin-bottom:12px;background:#f1f3ef}
   .recipeImage.clickable{cursor:pointer}
-  .modalRecipeImage{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:18px;border:1px solid var(--line);margin:12px 0 8px;background:#f1f3ef}
+  .modalRecipeImage{width:100%;height:auto;max-height:420px;object-fit:contain;display:block;border-radius:18px;border:1px solid var(--line);margin:12px 0 8px;background:#f1f3ef}
   .photoCredit{display:block;margin:-4px 0 8px;color:var(--muted);font-size:10px;text-decoration:none}
   .platingHint{font-size:10px;color:var(--muted);line-height:1.5;margin:0 0 12px}
   @media (max-width:340px){
@@ -269,6 +297,14 @@
   .installRow .btn{flex:none;padding:7px 13px;border-radius:999px;font-size:12px}
   .installClose{flex:none;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 4px}
   .installBanner p{margin:7px 2px 2px;color:var(--muted);font-size:12px;line-height:1.5}
+  @media (max-width:340px){
+    .fridgeNote{left:6%;padding:13px 11px;font-size:13px}
+    .fridgeNote.notePink{left:5%;padding:11px 9px;font-size:11px}
+    .fridgeNote.noteMint{padding:11px 10px;font-size:12px}
+    .fridgeNote.noteList{right:9%;width:46%;min-width:0;padding:15px 9px 10px;font-size:11px}
+    .noteList b{font-size:12px}
+    .noteList li{padding-left:15px}
+  }
   @media (max-width:520px){
     .page{padding:0}
     .wrap{width:100%}
